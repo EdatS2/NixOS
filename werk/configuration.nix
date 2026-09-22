@@ -185,10 +185,17 @@
           prev.gst_all_1.gst-plugins-good
         ];
 
+        # ponytail: WebKitGTK 4.1's default DMABUF renderer can't import buffers
+        # into wlroots (Hyprland) on this hybrid Intel/Nvidia setup, so the
+        # sign-in webview renders only its CSS background and never paints the JS
+        # form. Force the software/no-DMABUF path. Drop these two vars if the iGPU
+        # buffer-import starts working (or you run under X11).
         postInstall = (old.postInstall or "") + ''
           wrapProgram $out/bin/microsoft-identity-broker \
             --set GIO_EXTRA_MODULES \
-            ${prev.glib-networking}/lib/gio/modules
+            ${prev.glib-networking}/lib/gio/modules \
+            --set WEBKIT_DISABLE_DMABUF_RENDERER 1 \
+            --set WEBKIT_DISABLE_COMPOSITING_MODE 1
         '';
       });
     })
@@ -197,18 +204,16 @@
         nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ prev.makeWrapper ];
 
         postFixup = (old.postFixup or "") + ''
+          # same WebKit/webview fix as microsoft-identity-broker (see its overlay)
           wrapProgram $out/bin/intune-portal \
             --set GIO_EXTRA_MODULES \
-            ${prev.glib-networking}/lib/gio/modules
+            ${prev.glib-networking}/lib/gio/modules \
+            --set WEBKIT_DISABLE_DMABUF_RENDERER 1 \
+            --set WEBKIT_DISABLE_COMPOSITING_MODE 1
         '';
       });
     })
     (final: prev: {
-      # azure-cli >= 2.86 needs azure-storage-blob >= 12.29 (delegated_user_tid)
-      # https://github.com/NixOS/nixpkgs/issues/543923
-      # pythonPackagesExtensions is composed into every python package set
-      # (incl. the one azure-cli rebuilds), before its own packageOverrides,
-      # so this bump survives azure-cli's chained `python3.override`.
       pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
         (pyFinal: pyPrev: {
           azure-storage-blob = pyPrev.azure-storage-blob.overridePythonAttrs (old: rec {

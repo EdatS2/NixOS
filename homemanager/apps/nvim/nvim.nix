@@ -44,6 +44,10 @@
       lualine-nvim
       nvim-web-devicons
       lualine-lsp-progress
+      nvim-dap
+      nvim-nio
+      nvim-dap-ui
+      overseer-nvim
       (pkgs.vimUtils.buildVimPlugin {
         name = "devcontainers-nvim";
         nvimSkipModules = [
@@ -63,28 +67,30 @@
       netman-nvim
     ];
     extraPackages = with pkgs; [
-      pkgs.nixpkgs-fmt
-      pkgs.nixd
-      pkgs.cargo
-      #    pkgs.llm-ls
-      pkgs.texliveFull
-      pkgs.clang-tools
-      pkgs.jdk
-      pkgs.python3
-      pkgs.bash-language-server
-      # pkgs.python311Packages.jedi-language-server
-      pkgs.ltex-ls
-      pkgs.lua-language-server
-      pkgs.texlab
-      pkgs.tree-sitter
-      pkgs.ripgrep
-      pkgs.zls
-      pkgs.marksman
-      pkgs.vscode-extensions.vadimcn.vscode-lldb
-      pkgs.nixfmt
-      pkgs.typescript-language-server
-      pkgs.pyright
-      pkgs.devcontainer
+      nixfmt
+      nixd
+      cargo
+      #    llm-ls
+      texliveFull
+      clang-tools
+      jdk
+      python3
+      bash-language-server
+      # python311Packages.jedi-language-server
+      ltex-ls
+      lua-language-server
+      texlab
+      tree-sitter
+      ripgrep
+      zls
+      marksman
+      vscode-extensions.vadimcn.vscode-lldb
+      vscode-extensions.vadimcn.vscode-lldb.passthru.adapter
+      vscode-extensions."ms-vscode".cpptools
+      nixfmt
+      typescript-language-server
+      pyright
+      devcontainer
     ];
 
     # Using normal neovim config to allow reuse on other systems.
