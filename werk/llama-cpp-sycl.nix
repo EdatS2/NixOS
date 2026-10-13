@@ -32,7 +32,7 @@ let
       { nativeBuildInputs = [ final.patchelf ]; }
       ''
         mkdir -p $out/lib
-        cp -a ${final.intel-compute-runtime.drivers}/lib/. $out/lib/
+        cp -a ${final.intel-compute-runtime}/lib/. $out/lib/
         chmod -R +w $out/lib
         find $out/lib -type f -name "*.so*" -exec \
           patchelf --add-rpath ${final.intel-graphics-compiler}/lib {} \;
@@ -77,16 +77,23 @@ in
           MKLROOT = "${kit}/mkl/latest";
         };
 
-        postInstall = builtins.replaceStrings [
-          "installShellCompletion --cmd llama-server --bash <($out/bin/llama-server --completion-bash)"
-        ] [ ": # shell completion skipped: SYCL llama-server aborts without a GPU" ] (old.postInstall or "");
+        postInstall =
+          builtins.replaceStrings
+            [
+              "installShellCompletion --cmd llama-server --bash <($out/bin/llama-server --completion-bash)"
+            ]
+            [ ": # shell completion skipped: SYCL llama-server aborts without a GPU" ]
+            (old.postInstall or "");
 
         postFixup = (old.postFixup or "") + ''
           for f in $out/bin/*; do
             [ -L "$f" ] && continue
             [ -f "$f" ] && [ -x "$f" ] || continue
             wrapProgram "$f" --prefix LD_LIBRARY_PATH : \
-              ${makeLibraryPath [ icrDriversFixed final.level-zero ]}
+              ${makeLibraryPath [
+                icrDriversFixed
+                final.level-zero
+              ]}
           done
         '';
       });

@@ -71,6 +71,27 @@
         "type": "github"
       }
     },
+    "himmelblau": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1791394112,
+        "narHash": "sha256-1ISiBGGLLwfs2kyhE6KTlDwugUADWvU70wtezg3dOWo=",
+        "owner": "himmelblau-idm",
+        "repo": "himmelblau",
+        "rev": "06df229968fa0621886c727ab441b242a31ddd30",
+        "type": "github"
+      },
+      "original": {
+        "owner": "himmelblau-idm",
+        "ref": "main",
+        "repo": "himmelblau",
+        "type": "github"
+      }
+    },
     "home-manager": {
       "inputs": {
         "nixpkgs": [
@@ -228,6 +249,7 @@
     },
     "root": {
       "inputs": {
+        "himmelblau": "himmelblau",
         "home-manager": "home-manager",
         "lanzaboote": "lanzaboote",
         "nix-index-database": "nix-index-database",

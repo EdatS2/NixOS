@@ -43,6 +43,7 @@
     networkmanagerapplet
     waybar
     git
+    git-lfs
     swaylock-effects
     btop
     discord
@@ -98,6 +99,8 @@
     jq
     fd
     devcontainer
+    yubikey-manager
+    gnupg
   ];
   systemd.user.startServices = "sd-switch";
   home.stateVersion = "23.11";

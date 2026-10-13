@@ -4,6 +4,8 @@
     nixpkgs = {
       url = "github:NixOS/nixpkgs/nixos-unstable";
     };
+    himmelblau.url = "github:himmelblau-idm/himmelblau/main";
+    himmelblau.inputs.nixpkgs.follows = "nixpkgs";
     home-manager.url = "github:nix-community/home-manager";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
     # hyprland.url = "github:hyprwm/Hyprland";
@@ -26,6 +28,7 @@
       self,
       nixpkgs,
       home-manager,
+      himmelblau,
       #    , hyprland
       #    , nixos-06cb-009a-fingerprint-sensor
       #    , old_pkgs
@@ -75,6 +78,7 @@
             home-manager.nixosModules.home-manager
             lanzaboote.nixosModules.lanzaboote
             nix-index-database.nixosModules.nix-index
+            himmelblau.nixosModules.himmelblau
             {
               home-manager.extraSpecialArgs = nixpkgs.lib.mkMerge [
                 inputs

@@ -46,12 +46,28 @@
     pkiBundle = "/etc/secureboot";
   };
   boot.binfmt.emulatedSystems = [ "aarch64-linux" ];
+  services.himmelblau = {
+    enable = true;
+    settings = {
+      domain = [ "sorama.eu" ];
+      apply_policy = true;
+      debug = true;
+      request_timeout = 30;
+      local_groups = [
+        "wheel"
+        "docker"
+      ];
+      shell = "${pkgs.zsh}/bin/zsh";
+    };
+  };
+  # environment.etc."himmelblau/user-map".text = "kusanagi:tade.salverda@sorama.eu\n";
   services.tailscale.enable = true;
   services.fwupd.enable = true;
   services.earlyoom = {
     enable = true;
     freeMemThreshold = 5;
   };
+  services.pcscd.enable = true;
   services.ollama = {
     enable = false;
     package = pkgs.ollama-vulkan;
@@ -80,7 +96,7 @@
       };
     };
   };
-  services.intune.enable = true;
+  services.intune.enable = false;
   services.gnome.gnome-keyring.enable = true;
   services.gnome.gcr-ssh-agent.enable = false;
   security.pam.services.login.enableGnomeKeyring = true;
@@ -185,24 +201,25 @@
           prev.gst_all_1.gst-plugins-good
         ];
 
-        # ponytail: WebKitGTK 4.1's default DMABUF renderer can't import buffers
-        # into wlroots (Hyprland) on this hybrid Intel/Nvidia setup, so the
-        # sign-in webview renders only its CSS background and never paints the JS
-        # form. Force the software/no-DMABUF path. Drop these two vars if the iGPU
-        # buffer-import starts working (or you run under X11).
         postInstall = (old.postInstall or "") + ''
           wrapProgram $out/bin/microsoft-identity-broker \
             --set GIO_EXTRA_MODULES \
             ${prev.glib-networking}/lib/gio/modules \
             --set WEBKIT_DISABLE_DMABUF_RENDERER 1 \
-            --set WEBKIT_DISABLE_COMPOSITING_MODE 1
+            --set WEBKIT_DISABLE_COMPOSITING_MODE 1 \
+            --set GDK_BACKEND x11
+          wrapProgram $out/bin/microsoft-identity-device-broker \
+            --set GIO_EXTRA_MODULES \
+            ${prev.glib-networking}/lib/gio/modules \
+            --set WEBKIT_DISABLE_DMABUF_RENDERER 1 \
+            --set WEBKIT_DISABLE_COMPOSITING_MODE 1 \
+            --set GDK_BACKEND x11
         '';
       });
     })
     (final: prev: {
       intune-portal = prev.intune-portal.overrideAttrs (old: {
         nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ prev.makeWrapper ];
-
         postFixup = (old.postFixup or "") + ''
           # same WebKit/webview fix as microsoft-identity-broker (see its overlay)
           wrapProgram $out/bin/intune-portal \
@@ -226,6 +243,13 @@
           });
         })
       ];
+    })
+    (final: prev: {
+      strongswan = prev.strongswan.overrideAttrs (old: {
+        configureFlags = (old.configureFlags or [ ]) ++ [
+          "--enable-ikev1"
+        ];
+      });
     })
   ];
 
@@ -387,7 +411,13 @@
       pkgs.firefox
       pkgs.tree
       pkgs.vim
-      pkgs.azure-cli
+      (pkgs.azure-cli.withExtensions (
+        with pkgs.azure-cli.extensions;
+        [
+          azure-devops
+        ]
+      ))
+      pkgs.microsoft-edge
     ];
   };
   documentation.dev.enable = true;
@@ -418,41 +448,46 @@
   # List packages installed in system profile. To search, run:
   # $ nix search wget
   nixpkgs.config.allowUnfree = true;
-  environment.systemPackages = with pkgs; [
-    vim # Do not forget to add an editor to edit configuration.nix! The Nano editor is also installed by default.
-    wget
-    xdg-desktop-portal-hyprland
-    dconf
-    btrfs-progs
-    libargon2
-    meson
-    wayland-protocols
-    wayland-utils
-    wl-clipboard
-    wlroots
-    clang
-    ffmpegthumbnailer
-    kdePackages.okular
-    feh # to view images
-    strongswan
-    gnutls
-    curl
-    cifs-utils # smb mount
-    powertop
-    strongswanNM
-    cacert.unbundled # get unbundled cacerts for strongswan
-    #linuxKernel.packages.linux_xanmod.xpadneo
-    sbctl # enrolling secureboot keys
-    exfatprogs
-    exfat
-    via
-    qmk
-    mermaid-cli
-    # winepackages
-    wineWow64Packages.waylandFull
-    winetricks
-    networkmanager-l2tp
-  ];
+  environment.systemPackages =
+    with pkgs;
+    [
+      vim # Do not forget to add an editor to edit configuration.nix! The Nano editor is also installed by default.
+      wget
+      xdg-desktop-portal-hyprland
+      dconf
+      btrfs-progs
+      libargon2
+      meson
+      wayland-protocols
+      wayland-utils
+      wl-clipboard
+      wlroots
+      clang
+      ffmpegthumbnailer
+      kdePackages.okular
+      feh # to view images
+      strongswan
+      gnutls
+      curl
+      cifs-utils # smb mount
+      powertop
+      strongswanNM
+      cacert.unbundled # get unbundled cacerts for strongswan
+      #linuxKernel.packages.linux_xanmod.xpadneo
+      sbctl # enrolling secureboot keys
+      exfatprogs
+      exfat
+      via
+      qmk
+      mermaid-cli
+      # winepackages
+      wineWow64Packages.waylandFull
+      winetricks
+      networkmanager-l2tp
+    ]
+    ++ [
+      inputs.himmelblau.packages."x86_64-linux".aad-tool
+    ];
 
   # install hyprland
   programs.hyprland = {
