@@ -77,7 +77,7 @@
     };
   };
   services.llama-cpp = {
-    enable = true;
+    enable = false;
     package = pkgs.llama-cpp-sycl;
     settings.port = 8083;
     settings.models-preset = (pkgs.formats.ini { }).generate "models-preset.ini" {

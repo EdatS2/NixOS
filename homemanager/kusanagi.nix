@@ -90,7 +90,7 @@
     age # for secret management of kubernetes cluster
     openssl # for generating certs
     television # fuzzy finder tui
-    zotero # for reference management
+    # zotero # for reference management <- broken on 14-10
     opencode
     nextcloud-client # for connecting to cloud storage
     moonlight

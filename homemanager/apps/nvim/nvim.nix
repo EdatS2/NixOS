@@ -88,7 +88,6 @@
       vscode-extensions.vadimcn.vscode-lldb.passthru.adapter
       vscode-extensions."ms-vscode".cpptools
       nixfmt
-      typescript-language-server
       pyright
       devcontainer
     ];

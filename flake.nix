@@ -2,7 +2,7 @@
   description = "flake for ishikawa";
   inputs = {
     nixpkgs = {
-      url = "github:NixOS/nixpkgs/nixos-unstable";
+      url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.xz";
     };
     himmelblau.url = "github:himmelblau-idm/himmelblau/main";
     himmelblau.inputs.nixpkgs.follows = "nixpkgs";

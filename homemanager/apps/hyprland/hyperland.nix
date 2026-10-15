@@ -78,10 +78,8 @@ in
       $lock = ${pkgs.hyprlock}/bin/hyprlock -c ~/.config/hyprlock/hyprlock.conf
       $bluetoothToggle = ${bluetoothToggle}/bin/toggleBlue
       $menu = ${menu}
-      env = WLR_NO_HARDWARE_CURSORS,1
       source = ./keybind.conf
     '';
-    #"env" = "WLR_DRM_DEVICES,/dev/dri/card1:/dev/dri/card0";
   };
   gtk = {
     enable = true;
