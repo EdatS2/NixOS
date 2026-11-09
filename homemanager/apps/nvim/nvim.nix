@@ -24,6 +24,7 @@
     vimdiffAlias = true;
     plugins = with pkgs.vimPlugins; [
       telescope-nvim
+      typst-preview-nvim
       gruvbox-baby
       harpoon
       undotree
@@ -72,12 +73,12 @@
       cargo
       #    llm-ls
       texliveFull
-      clang-tools
+      llvmPackages_18.clang-tools
       jdk
       python3
       bash-language-server
       # python311Packages.jedi-language-server
-      ltex-ls
+      ltex-ls-plus
       lua-language-server
       texlab
       tree-sitter
@@ -90,6 +91,7 @@
       nixfmt
       pyright
       devcontainer
+      tinymist
     ];
 
     # Using normal neovim config to allow reuse on other systems.

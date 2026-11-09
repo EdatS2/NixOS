@@ -46,20 +46,6 @@
     pkiBundle = "/etc/secureboot";
   };
   boot.binfmt.emulatedSystems = [ "aarch64-linux" ];
-  services.himmelblau = {
-    enable = true;
-    settings = {
-      domain = [ "sorama.eu" ];
-      apply_policy = true;
-      debug = true;
-      request_timeout = 30;
-      local_groups = [
-        "wheel"
-        "docker"
-      ];
-      shell = "${pkgs.zsh}/bin/zsh";
-    };
-  };
   # environment.etc."himmelblau/user-map".text = "kusanagi:tade.salverda@sorama.eu\n";
   services.tailscale.enable = true;
   services.fwupd.enable = true;
@@ -233,14 +219,27 @@
     (final: prev: {
       pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
         (pyFinal: pyPrev: {
-          azure-storage-blob = pyPrev.azure-storage-blob.overridePythonAttrs (old: rec {
-            version = "12.29.0";
-            src = prev.fetchPypi {
-              pname = "azure_storage_blob";
-              inherit version;
-              hash = "sha256-KCTd1+vJBWA068drF5caOOmqWDWrsNVluXAEk/Kmxlc=";
+          fabric = pyPrev.fabric.overridePythonAttrs (old: {
+            # https://github.com/NixOS/nixpkgs/pull/582594
+            patches = (old.patches or [ ]) ++ [
+              (final.fetchpatch {
+                url = "https://github.com/fabric/fabric/commit/7fa309db9dd5dac69079c1fb83b6f579555f7d53.patch";
+                hash = "sha256-HxdV1XbsytBYOHV8WqcpKMpqGRkbXD/UlmAFSrmsFTg=";
+              })
+            ];
+            pythonRelaxDeps = (old.pythonRelaxDeps or [ ]) ++ [ "invoke" ];
+            meta = old.meta // {
+              broken = false;
             };
           });
+          # azure-storage-blob = pyPrev.azure-storage-blob.overridePythonAttrs (old: rec {
+          #   version = "12.29.0";
+          #   src = prev.fetchPypi {
+          #     pname = "azure_storage_blob";
+          #     inherit version;
+          #     hash = "sha256-KCTd1+vJBWA068drF5caOOmqWDWrsNVluXAEk/Kmxlc=";
+          #   };
+          # });
         })
       ];
     })
@@ -448,46 +447,41 @@
   # List packages installed in system profile. To search, run:
   # $ nix search wget
   nixpkgs.config.allowUnfree = true;
-  environment.systemPackages =
-    with pkgs;
-    [
-      vim # Do not forget to add an editor to edit configuration.nix! The Nano editor is also installed by default.
-      wget
-      xdg-desktop-portal-hyprland
-      dconf
-      btrfs-progs
-      libargon2
-      meson
-      wayland-protocols
-      wayland-utils
-      wl-clipboard
-      wlroots
-      clang
-      ffmpegthumbnailer
-      kdePackages.okular
-      feh # to view images
-      strongswan
-      gnutls
-      curl
-      cifs-utils # smb mount
-      powertop
-      strongswanNM
-      cacert.unbundled # get unbundled cacerts for strongswan
-      #linuxKernel.packages.linux_xanmod.xpadneo
-      sbctl # enrolling secureboot keys
-      exfatprogs
-      exfat
-      via
-      qmk
-      mermaid-cli
-      # winepackages
-      wineWow64Packages.waylandFull
-      winetricks
-      networkmanager-l2tp
-    ]
-    ++ [
-      inputs.himmelblau.packages."x86_64-linux".aad-tool
-    ];
+  environment.systemPackages = with pkgs; [
+    vim # Do not forget to add an editor to edit configuration.nix! The Nano editor is also installed by default.
+    wget
+    xdg-desktop-portal-hyprland
+    dconf
+    btrfs-progs
+    libargon2
+    meson
+    wayland-protocols
+    wayland-utils
+    wl-clipboard
+    wlroots
+    clang
+    ffmpegthumbnailer
+    kdePackages.okular
+    feh # to view images
+    strongswan
+    gnutls
+    curl
+    cifs-utils # smb mount
+    powertop
+    strongswanNM
+    cacert.unbundled # get unbundled cacerts for strongswan
+    #linuxKernel.packages.linux_xanmod.xpadneo
+    sbctl # enrolling secureboot keys
+    exfatprogs
+    exfat
+    via
+    qmk
+    mermaid-cli
+    # winepackages
+    wineWow64Packages.waylandFull
+    winetricks
+    networkmanager-l2tp
+  ];
 
   # install hyprland
   programs.hyprland = {

@@ -5,9 +5,9 @@
   ...
 }:
 let
-  menu = "tofi-run | xargs hyprctl dispatch exec --";
+  menu = "tofi-drun --drun-launch=true";
   terminal = "alacritty";
-  lock_script = pkgs.pkgs.writeShellScriptBin "lock_screen" ''
+  lock_script = pkgs.writeShellScriptBin "lock_screen" ''
     		${pkgs.brightnessctl}/bin/brightnessctl s 20% &
     		${pkgs.swaylock-effects}/bin/swaylock \
     			--screenshots \
@@ -25,7 +25,7 @@ let
     			--grace 2 \
     			--fade-in 0.2
     	'';
-  bluetoothToggle = pkgs.pkgs.writeShellScriptBin "toggleBlue" ''
+  bluetoothToggle = pkgs.writeShellScriptBin "toggleBlue" ''
     # Get the current Bluetooth status
     sleep 5
     bluetooth_status=$(rfkill | awk '$1 == 1 && $2 == "bluetooth" {print $4}')
@@ -40,18 +40,6 @@ let
         echo "Bluetooth turned ON."
     fi
   '';
-  startupScript = pkgs.pkgs.writeShellScriptBin "start" ''
-    	${pkgs.awww}/bin/awww-daemon &
-    	${pkgs.dunst}/bin/dunst &
-    	${pkgs.waybar}/bin/waybar &
-        ${pkgs.thunderbird}/bin/thunderbird &
-        ${pkgs.zapzap}/bin/zapzap &
-        ${pkgs.signal-desktop}/bin/signal-desktop &
-        ${pkgs.nextcloud-client}/bin/nextcloud &
-    	
-    	sleep 1
-     	${pkgs.awww}/bin/awww img ${./gits.jpg} &
-    	'';
 in
 {
   home.packages = with pkgs; [
@@ -72,14 +60,41 @@ in
     #    package= inputs.hyprland.packages.${pkgs.system}.hyprland;
     # package = hyprland.packages.${pkgs.stdenv.hostPlatform.system}.hyprland;
     enable = true;
+    configType = "lua";
     systemd.enable = true;
-    extraConfig = ''
-      exec-once = ${startupScript}/bin/start
-      $lock = ${pkgs.hyprlock}/bin/hyprlock -c ~/.config/hyprlock/hyprlock.conf
-      $bluetoothToggle = ${bluetoothToggle}/bin/toggleBlue
-      $menu = ${menu}
-      source = ./keybind.conf
-    '';
+    systemd.variables = ["--all"];
+    extraLuaFiles = {
+      "vars" = {
+        content = ''
+          return {
+            terminal = "${terminal}",
+            fileManager = "${pkgs.pcmanfm}/bin/pcmanfm",
+            menu = "${menu}",
+            lock = "${pkgs.hyprlock}/bin/hyprlock -c ~/.config/hyprlock/hyprlock.conf",
+            bluetoothToggle = "${bluetoothToggle}/bin/toggleBlue",
+            wallpaper = "${./gits.jpg}",
+            awww = "${pkgs.awww}/bin/awww",
+          }
+        '';
+        autoLoad = false;
+      };
+      "keybinds" = {
+        content = ./lua/keybinds.lua;
+        autoLoad = true;
+      };
+      "windowrules" = {
+        content = ./lua/windowrules.lua;
+        autoLoad = true;
+      };
+      "autostart" = {
+        content = ./lua/autostart.lua;
+        autoLoad = true;
+      };
+      "look" = {
+        content = ./lua/look.lua;
+        autoLoad = true;
+      };
+    };
   };
   gtk = {
     enable = true;
@@ -100,6 +115,4 @@ in
     package = pkgs.vanilla-dmz;
     name = "Vanilla-DMZ";
   };
-
-  home.file.".config/hypr/keybind.conf".source = ./dotfiles/keybind.conf;
 }

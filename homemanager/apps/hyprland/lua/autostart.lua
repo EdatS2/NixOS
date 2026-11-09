@@ -1,0 +1,12 @@
+local vars = require("vars")
+
+hl.on("hyprland.start", function()
+    hl.exec_cmd(vars.awww .. "-daemon")
+    hl.exec_cmd("dunst")
+    hl.exec_cmd("waybar")
+    hl.exec_cmd("thunderbird")
+    hl.exec_cmd("zapzap")
+    hl.exec_cmd("signal-desktop")
+    hl.exec_cmd("nextcloud")
+    hl.exec_cmd("sh -c 'sleep 1; " .. vars.awww .. " img " .. vars.wallpaper .. "'")
+end)

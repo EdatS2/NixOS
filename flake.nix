@@ -78,7 +78,6 @@
             home-manager.nixosModules.home-manager
             lanzaboote.nixosModules.lanzaboote
             nix-index-database.nixosModules.nix-index
-            himmelblau.nixosModules.himmelblau
             {
               home-manager.extraSpecialArgs = nixpkgs.lib.mkMerge [
                 inputs
