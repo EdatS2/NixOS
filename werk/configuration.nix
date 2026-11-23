@@ -217,33 +217,6 @@
       });
     })
     (final: prev: {
-      pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
-        (pyFinal: pyPrev: {
-          fabric = pyPrev.fabric.overridePythonAttrs (old: {
-            # https://github.com/NixOS/nixpkgs/pull/582594
-            patches = (old.patches or [ ]) ++ [
-              (final.fetchpatch {
-                url = "https://github.com/fabric/fabric/commit/7fa309db9dd5dac69079c1fb83b6f579555f7d53.patch";
-                hash = "sha256-HxdV1XbsytBYOHV8WqcpKMpqGRkbXD/UlmAFSrmsFTg=";
-              })
-            ];
-            pythonRelaxDeps = (old.pythonRelaxDeps or [ ]) ++ [ "invoke" ];
-            meta = old.meta // {
-              broken = false;
-            };
-          });
-          # azure-storage-blob = pyPrev.azure-storage-blob.overridePythonAttrs (old: rec {
-          #   version = "12.29.0";
-          #   src = prev.fetchPypi {
-          #     pname = "azure_storage_blob";
-          #     inherit version;
-          #     hash = "sha256-KCTd1+vJBWA068drF5caOOmqWDWrsNVluXAEk/Kmxlc=";
-          #   };
-          # });
-        })
-      ];
-    })
-    (final: prev: {
       strongswan = prev.strongswan.overrideAttrs (old: {
         configureFlags = (old.configureFlags or [ ]) ++ [
           "--enable-ikev1"
