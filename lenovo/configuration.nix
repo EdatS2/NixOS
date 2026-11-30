@@ -25,6 +25,10 @@
   ];
   # use the latest hardened kernel
   boot.kernelPackages = pkgs.linuxPackages_latest;
+  # ponytail: on 7.2.x the STM7320 TPM wedges (invalid TPM_STS.x 0x01) on systemd 261.2's
+  # per-login NvPCR measurement; user-runtime-dir@ waits on it -> no session, no greeter.
+  # logind ignores the missing unit. Drop once a kernel tpm_tis fix lands.
+  systemd.units."systemd-pcrlogin@.service".enable = false;
   # boot.kernelPatches = [ {
   #     name = "full preempt_rt";
   #     patch = null;
@@ -42,7 +46,7 @@
   boot.loader.systemd-boot.enable = lib.mkForce false;
   boot.lanzaboote = {
     enable = true;
-    pkiBundle = "/etc/secureboot";
+    pkiBundle = "/var/lib/sbctl";
   };
   boot.binfmt.emulatedSystems = [ "aarch64-linux" ];
   services.earlyoom = {
@@ -131,6 +135,9 @@
   };
 
   #file explorer
+  programs.fuse = {
+    enable = true;
+  };
   programs.ccache = {
     enable = true;
     packageNames = [ "esbmc" ];
